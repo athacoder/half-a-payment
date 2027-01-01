@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half a Payment</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f7f7f5, #0c0d0f); --card: light-dark(#ffffff, #17181b);
+  --ink: light-dark(#17181b, #eeeeec); --soft: light-dark(#5d6067, #a2a5ac); --line: light-dark(#dddddb, #33353a);
+  --one: light-dark(#257de0, #338ced); --three: light-dark(#f47230, #e76624); --bad: light-dark(#c42b2b, #ff7a70);
+  font: 17px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--page);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, footer { width: min(980px, 100% - 40px); margin-inline: auto; }
+h1 { font-size: clamp(32px, 5.4vw, 54px); line-height: 1.06; letter-spacing: -.03em; max-width: 19ch; margin: 60px 0 18px; text-wrap: balance; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 8px; text-wrap: balance; }
+p, li { max-width: 66ch; } p { margin: 0 0 14px; } li { margin-bottom: 8px; }
+header { padding-bottom: 32px; } section { padding: 42px 0; border-top: 1px solid var(--line); }
+.big { font-size: 20px; } .quiet { color: var(--soft); font-size: 15px; }
+a { color: inherit; text-underline-offset: 3px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 18px 0 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: end; margin-bottom: 18px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend, .label { color: var(--soft); font-size: 13px; padding: 0; margin-bottom: 6px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; font-size: 15px; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 38px; cursor: pointer; }
+button:hover { border-color: var(--soft); }
+button[aria-pressed=true] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--one); outline-offset: 2px; }
+.lane { display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 6px; font-size: 15px; }
+.lane i { font-style: normal; font-variant-numeric: tabular-nums; font-size: 13px; text-align: center; height: 38px; line-height: 36px; border-radius: 6px; border: 1px solid transparent; }
+.lane .in { background: var(--one); color: #fff; }
+.lane .left { border-color: var(--line); color: var(--soft); }
+.lane .gone { border: 1px dashed var(--bad); color: var(--bad); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--soft); margin-top: 14px; }
+.key b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 7px; vertical-align: -2px; }
+#verdict { font-weight: 600; margin: 16px 0 0; min-height: 3.1em; } #verdict.bad { color: var(--bad); }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); text-align: left; } th { color: var(--soft); font-weight: 400; font-size: 13px; vertical-align: bottom; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.meter { display: grid; grid-template-columns: minmax(70px, 1fr) 92px; gap: 12px; align-items: center; }
+.meter span { height: 10px; border-radius: 0 4px 4px 0; background: var(--c); width: calc(var(--v) * 1%); min-width: 2px; }
+footer { padding: 24px 0 60px; border-top: 1px solid var(--line); }
+#trouble { min-width: 640px; }
+@media (max-width: 620px) { .lane { grid-template-columns: 74px repeat(7, minmax(0, 1fr)); gap: 3px; font-size: 13px; } .lane i { font-size: 11px; height: 32px; line-height: 30px; } .card { padding: 14px; } }
+</style>
+<main>
+<header>
+  <h1>The database was right. Its copy showed half a payment.</h1>
+  <p class="big">A payment changes three tables at once. When a live database is copied into a data lake, each table is saved separately, so a save can catch the wallet without the payment.</p>
+</header>
+
+<section>
+  <h2>Look at real saves</h2>
+  <p id="intro"></p>
+  <div class="card">
+    <div class="bar">
+      <fieldset><legend>Save</legend><div class="picks" id="which"></div></fieldset>
+      <fieldset><legend>How the reader reads</legend><div class="picks" id="how"></div></fieldset>
+    </div>
+    <div id="lanes"></div>
+    <div class="key"><span><b style="background:var(--one)"></b>read</span><span><b style="border:1px solid var(--line)"></b>saved, but the reader leaves it out</span><span><b style="border:1px dashed var(--bad)"></b>not saved yet</span></div>
+    <p id="verdict" aria-live="polite"></p>
+  </div>
+  <p class="quiet">Numbers are payments in the order the database finished them. Only the newest seven are drawn.</p>
+</section>
+
+<section>
+  <h2>How often a save splits a payment</h2>
+  <p id="often"></p>
+  <div class="card scroll"><table id="shares"></table></div>
+  <p class="quiet">The stand-in reads the same messages and could save after any batch. It is there to check that the real result is no accident, and at 10 a second with three tasks it was far too low. With its normal settings the connector gave all three tables to one task even when three were allowed, so the three-task rows use a setting that spreads them.</p>
+</section>
+
+<section>
+  <h2>How much money is out of step</h2>
+  <p>Wallets and merchants should always add up. This is the money that had left a wallet but reached no merchant after a save.</p>
+  <div class="card scroll"><table id="money"></table></div>
+  <p id="adding"></p>
+</section>
+
+<section>
+  <h2>Why it happens</h2>
+  <p>Debezium, the tool that copies the changes, sends them in bursts about every half second. A small burst arrives whole. A large one arrives in pieces. The connector looks for a request to save right after it takes in the first piece, and saves what it has.</p>
+  <p id="why"></p>
+  <p>Three tasks add a second cause. Each one checks for the save request on its own and does not wait for an answer, so one task can save a burst earlier than another. In the slow three-task run most split saves were 3 to 7 payments apart, which is about one burst. This is the likely reason the stand-in was too low there: it assumed all tasks notice together.</p>
+</section>
+
+<section>
+  <h2>When something goes wrong</h2>
+  <p>Each run was disturbed halfway. The careful reader, which shows whole payments only, was right every time.</p>
+  <div class="card scroll"><table id="trouble"></table></div>
+  <p class="quiet">One run of each. After the crash, Debezium sent some payments again, so the reader must also count each log position once. The first version did not, and got the last save wrong.</p>
+</section>
+
+<section>
+  <h2>The fix is in the reader</h2>
+  <p>Every row carries its position in the database's log. A reader can find the newest transaction that all three tables have reached and stop just before it. Nothing about the copying has to change.</p>
+  <ul>
+    <li><strong>Stop at a transaction, not at a row.</strong> The three rows of one payment have three different positions. Stopping at a row position can cut a payment in half again, which is the second button above.</li>
+    <li><strong>Reading all tables as of the same past minute does not help.</strong> In simulation it was as wrong as reading the newest.</li>
+    <li id="price"></li>
+  </ul>
+</section>
+
+<section>
+  <h2>What this does not show</h2>
+  <ul>
+    <li>One run per row on one laptop, with a save every two seconds. Real setups often wait minutes.</li>
+    <li>Nine of the 11 runs were stopped before the last changes were saved. They were all newer than the last save.</li>
+    <li>A simulation came first, to decide if this was worth doing. At 10 payments a second and a save every five minutes, it said 46% with one shared timer. That number rests on a guessed 50 ms delay between tables and should not be quoted.</li>
+  </ul>
+</section>
+</main>
+<footer><p class="quiet">Postgres 16, Debezium 3.8.0, Kafka 4.4.0 and the Apache Iceberg sink connector 1.12.0 on one laptop, with made-up payments.</p></footer>
+<script src="data.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const TABLES = ["wallets", "merchants", "payments"];
+const HOW = { "newest": "Newest rows", "row position": "Up to a shared row", "whole transactions": "Whole payments only" };
+const pc = (x) => (x === 0 ? "0%" : x < 0.01 ? (100 * x).toFixed(1) + "%" : Math.round(100 * x) + "%");
+let at = 1, how = "newest";
+
+function pick(box, items, chosen, set) {
+  box.replaceChildren(...items.map(([value, text]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", value === chosen());
+    b.onclick = () => { set(value); draw(); [...box.children].find((x) => x.textContent === text).focus(); };
+    return b;
+  }));
+}
+
+function draw() {
+  pick($("which"), DATA.saves.map((_, i) => [i, String(i + 1)]), () => at, (v) => { at = v; });
+  pick($("how"), Object.entries(HOW), () => how, (v) => { how = v; });
+  const save = DATA.saves[at], read = save.read[how];
+  $("lanes").replaceChildren(...TABLES.map((t) => {
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.append(Object.assign(document.createElement("span"), { textContent: t }));
+    for (const n of save.newest) {
+      const [kind, says] = read[t].includes(n) ? ["in", "read"] : save.stored[t].includes(n) ? ["left", "left out"] : ["gone", "not saved yet"];
+      const cell = Object.assign(document.createElement("i"), { className: kind, textContent: n, title: `Payment ${n} in ${t}: ${says}` });
+      cell.setAttribute("aria-label", cell.title); cell.setAttribute("role", "img");
+      lane.append(cell);
+    }
+    return lane;
+  }));
+  const split = save.newest.filter((n) => { const k = TABLES.filter((t) => read[t].includes(n)).length; return k > 0 && k < 3; });
+  const left = save.newest.filter((n) => TABLES.every((t) => save.stored[t].includes(n) && !read[t].includes(n)));
+  $("verdict").className = split.length ? "bad" : "";
+  $("verdict").textContent = split.length
+    ? `Payment${split.length > 1 ? "s" : ""} ${split.join(", ")}: the reader sees some of the tables change, but not all.`
+    : `Every payment the reader sees is whole.${left.length ? ` It waits one save for ${left.length} finished payment${left.length > 1 ? "s" : ""}.` : ""}`;
+}
+
+const S = DATA.saved, R = Object.entries(DATA.stand_in);
+const stand = (rate, tasks) => {
+  const got = R.filter(([n]) => n.startsWith(`r${rate}_`) || n.startsWith(`c${rate}_`)).map(([, r]) => r[`bad, ${tasks} task${tasks === "one" ? "" : "s"}, next poll`]);
+  const [a, b] = [Math.min(...got), Math.max(...got)].map(pc);
+  return a === b ? a : `${a} to ${b}`;
+};
+const NAME = (rate, tasks) => `c${rate}_${tasks === "one" ? "one" : "spread"}`;
+const cases = [[10, "one"], [10, "three"], [100, "one"], [100, "three"]];
+$("shares").innerHTML = `<tr><th class="num">Payments a second</th><th>Copying tasks</th><th>Saves that split a payment</th><th class="num">Saves</th><th class="num">Stand-in</th></tr>` +
+  cases.map(([rate, tasks]) => {
+    const s = S[NAME(rate, tasks)];
+    return `<tr><td class="num">${rate}</td><td>${tasks}</td><td><div class="meter" style="--c:var(--${tasks});--v:${100 * s["bad, newest"]}"><span></span>${pc(s["bad, newest"])}</div></td><td class="num">${s.saves}</td><td class="num">${stand(rate, tasks)}</td></tr>`;
+  }).join("");
+const rupees = (p) => Math.round(p / 100).toLocaleString("en-IN");
+$("money").innerHTML = `<tr><th class="num">Payments a second</th><th>Copying tasks</th><th class="num">Saves out of step</th><th class="num">Average, rupees</th><th class="num">Largest, rupees</th></tr>` +
+  cases.map(([rate, tasks]) => { const m = DATA.money[NAME(rate, tasks)]; return `<tr><td class="num">${rate}</td><td>${tasks}</td><td class="num">${m["out of step"]} of ${m.saves}</td><td class="num">${rupees(m.average)}</td><td class="num">${rupees(m.largest)}</td></tr>`; }).join("");
+const c = S.c100_one, slow = S.c10_one, all = Object.values(S);
+const total = all.reduce((n, s) => n + s.saves, 0), wrong = all.reduce((n, s) => n + s.saves * s["bad, whole transactions"], 0);
+$("intro").textContent = `These are ${DATA.saves.length} saves in a row from the Apache Iceberg connector, taken while a test bank made 100 payments a second. Switch the reader to see what each one would show.`;
+$("often").textContent = `At 10 payments a second with one copying task, ${pc(slow["bad, newest"])} of saves split a payment. At 100 a second it is ${pc(c["bad, newest"])}, and with three tasks even the slow run splits ${pc(S.c10_spread["bad, newest"])}. Reading whole payments only gave a wrong answer in ${Math.round(wrong)} of ${total} saves over ${all.length} runs.`;
+$("why").textContent = `To test that, Kafka was told to send larger pieces. The prediction was that this would fix one copying task and not three. In the stand-in, splits at 100 a second fell from ${stand(100, "one")} to ${stand("100big", "one")} with one task, and only to ${stand("100big", "three")} with three.`;
+$("adding").textContent = `Adding up balances misses most bad saves. At 100 a second with one task, ${Math.round(c.saves * c["bad, newest"])} of ${c.saves} saves split a payment, but only ${DATA.money.c100_one["out of step"]} were out of step. In the rest, both balances had changed and only the payment row was missing.`;
+const top3 = DATA.cost.at(-1);
+$("price").innerHTML = `<strong>It costs time.</strong> The reader has to pick the last row for each payment itself. Over ${(top3.changes / 1e6).toFixed(0)} million changes a total took ${top3.shared.toFixed(2)} s, against ${top3.finished.toFixed(2)} s on a finished table. It also needs the full history, and a table that never changes would hold the reader back.`;
+const TROUBLE = [
+  ["kill", "The copying program is killed", "Nothing saved for 2 min 20 s. No payment lost, 2,845 stored twice in every table"],
+  ["giant", "One transaction makes 4,000 payments", "One save held 3,898 of them"],
+  ["mixed", "Payments touch one, two or three tables", ""],
+  ["column", "A new column appears", "With default settings it was dropped from every row, without an error"],
+  ["column_evolve", "A new column, schema changes switched on", "It arrived on every row after the change"],
+];
+$("trouble").innerHTML = `<tr><th>Halfway</th><th class="num">Newest read wrong</th><th class="num">Careful read wrong</th><th>What else happened</th></tr>` +
+  TROUBLE.map(([n, what, also]) => `<tr><td>${what}</td><td class="num">${pc(S[n]["bad, newest"])}</td><td class="num">${pc(S[n]["bad, whole transactions"])}</td><td>${also}</td></tr>`).join("");
+draw();
+</script>

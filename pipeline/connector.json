@@ -1,0 +1,11 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "plugin.name": "pgoutput",
+  "database.hostname": "postgres",
+  "database.user": "postgres",
+  "database.password": "local",
+  "database.dbname": "bank",
+  "topic.prefix": "bank",
+  "table.include.list": "public.wallets,public.merchants,public.payments",
+  "snapshot.mode": "no_data"
+}

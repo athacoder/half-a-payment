@@ -1,0 +1,17 @@
+[
+ {
+  "changes": 100000,
+  "finished": 0.0114,
+  "shared": 0.0541
+ },
+ {
+  "changes": 1000000,
+  "finished": 0.0135,
+  "shared": 0.1099
+ },
+ {
+  "changes": 3000000,
+  "finished": 0.0184,
+  "shared": 0.2137
+ }
+]

@@ -1,0 +1,25 @@
+[project]
+name = "half-a-payment"
+version = "0.1.0"
+description = "How often a live copy of a database shows a state the database was never in"
+requires-python = ">=3.11"
+dependencies = ["duckdb", "fsspec", "pyarrow", "pyiceberg[sql-sqlite]>=0.12"]
+
+[project.optional-dependencies]
+dev = ["mypy", "pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/halfpay"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

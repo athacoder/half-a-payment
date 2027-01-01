@@ -1,0 +1,26 @@
+{
+ "c10_one": {
+  "saves": 72,
+  "out of step": 1,
+  "average": 472,
+  "largest": 34004
+ },
+ "c10_spread": {
+  "saves": 59,
+  "out of step": 27,
+  "average": 58341,
+  "largest": 231655
+ },
+ "c100_one": {
+  "saves": 48,
+  "out of step": 5,
+  "average": 55435,
+  "largest": 663006
+ },
+ "c100_spread": {
+  "saves": 30,
+  "out of step": 4,
+  "average": 43174,
+  "largest": 675544
+ }
+}

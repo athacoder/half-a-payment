@@ -1,0 +1,8 @@
+pyarrow==27.0.0
+pyiceberg[sql-sqlite]==0.12.0
+duckdb==2.0.1
+fsspec==2026.9.0
+pydantic==2.14.4
+pytest==9.2.0
+ruff==0.17.8
+SQLAlchemy==2.1.10

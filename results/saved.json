@@ -1,0 +1,112 @@
+{
+ "c10_one": {
+  "saves": 72,
+  "bad, newest": 0.013888888888888888,
+  "bad, row position": 1.0,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.1944444444444444,
+  "payments": 1484,
+  "rows never saved": 6,
+  "rows saved twice": 0
+ },
+ "c100_one": {
+  "saves": 48,
+  "bad, newest": 0.9791666666666666,
+  "bad, row position": 0.14583333333333334,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 0.8958333333333334,
+  "payments": 11923,
+  "rows never saved": 613,
+  "rows saved twice": 0
+ },
+ "c10_three": {
+  "saves": 58,
+  "bad, newest": 0.017241379310344827,
+  "bad, row position": 1.0,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.206896551724138,
+  "payments": 1204,
+  "rows never saved": 12,
+  "rows saved twice": 0
+ },
+ "c100_three": {
+  "saves": 37,
+  "bad, newest": 0.9459459459459459,
+  "bad, row position": 0.08108108108108109,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.837837837837838,
+  "payments": 9092,
+  "rows never saved": 0,
+  "rows saved twice": 0
+ },
+ "c100_spread": {
+  "saves": 30,
+  "bad, newest": 0.9666666666666667,
+  "bad, row position": 0.23333333333333334,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.2,
+  "payments": 7636,
+  "rows never saved": 603,
+  "rows saved twice": 0
+ },
+ "c10_spread": {
+  "saves": 59,
+  "bad, newest": 0.711864406779661,
+  "bad, row position": 0.8305084745762712,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 0.6440677966101694,
+  "payments": 1238,
+  "rows never saved": 5,
+  "rows saved twice": 0
+ },
+ "giant": {
+  "saves": 29,
+  "bad, newest": 0.5862068965517241,
+  "bad, row position": 0.7931034482758621,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.1724137931034482,
+  "payments": 625,
+  "rows never saved": 24,
+  "rows saved twice": 0
+ },
+ "mixed": {
+  "saves": 24,
+  "bad, newest": 0.7916666666666666,
+  "bad, row position": 0.3333333333333333,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 0.16666666666666666,
+  "payments": 5895,
+  "rows never saved": 376,
+  "rows saved twice": 0
+ },
+ "column": {
+  "saves": 24,
+  "bad, newest": 0.041666666666666664,
+  "bad, row position": 1.0,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.3333333333333333,
+  "payments": 1064,
+  "rows never saved": 60,
+  "rows saved twice": 0
+ },
+ "column_evolve": {
+  "saves": 24,
+  "bad, newest": 0.041666666666666664,
+  "bad, row position": 1.0,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 0.5416666666666666,
+  "payments": 999,
+  "rows never saved": 57,
+  "rows saved twice": 0
+ },
+ "kill": {
+  "saves": 13,
+  "bad, newest": 0.9230769230769231,
+  "bad, row position": 0.3076923076923077,
+  "bad, whole transactions": 0.0,
+  "ms between first and last table": 1.1538461538461537,
+  "payments": 5876,
+  "rows never saved": 0,
+  "rows saved twice": 8535
+ }
+}

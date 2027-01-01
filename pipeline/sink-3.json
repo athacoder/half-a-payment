@@ -1,0 +1,14 @@
+{
+  "connector.class": "org.apache.iceberg.connect.IcebergSinkConnector",
+  "tasks.max": "3",
+  "topics": "bank.public.wallets,bank.public.merchants,bank.public.payments",
+  "iceberg.catalog.type": "hadoop",
+  "iceberg.catalog.warehouse": "file:/tmp/warehouse",
+  "iceberg.tables": "bank.wallets,bank.merchants,bank.payments",
+  "iceberg.tables.route-field": "source.table",
+  "iceberg.table.bank.wallets.route-regex": "wallets",
+  "iceberg.table.bank.merchants.route-regex": "merchants",
+  "iceberg.table.bank.payments.route-regex": "payments",
+  "iceberg.tables.auto-create-enabled": "true",
+  "iceberg.control.commit.interval-ms": "1700"
+}
